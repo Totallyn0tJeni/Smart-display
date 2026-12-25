@@ -4,3 +4,7 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+# Your own settings and secrets (Spotify keys, database address). Never commit these.
+.env
+# Saved display data and your Spotify sign-in
+data/

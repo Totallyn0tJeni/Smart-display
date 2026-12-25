@@ -4,40 +4,65 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+import { registerSpotifyRoutes } from "./spotify";
 
 // ================= LED HARDWARE LOGIC (Strictly using Python Script) =================
 import { spawn } from "child_process";
 import axios from "axios";
 
-let pythonProcess: any;
+let pythonProcess: ReturnType<typeof spawn> | null = null;
 let isHardwareConnected = false;
 
+// The light strip service is a small Python program that drives the
+// Raspberry Pi's pins. On a laptop it stops straight away (there are no pins),
+// and the rest of the display keeps working.
+// Set LIGHTS_SERVICE=off in .env to skip it, or PYTHON to choose the Python command.
 async function initGpio() {
+  if (process.env.LIGHTS_SERVICE === "off") {
+    console.log("[Lights] LIGHTS_SERVICE=off, so the light strip service is not started");
+    return;
+  }
+
+  const pythonCommand =
+    process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+  let hasStopped = false;
+
   try {
     // Start the Python LED service on port 6000
-    pythonProcess = spawn("python3", ["server/scripts/led_service.py"]);
-    
-    pythonProcess.stdout.on("data", (data: any) => {
+    pythonProcess = spawn(pythonCommand, ["server/scripts/led_service.py"]);
+
+    pythonProcess.stdout?.on("data", (data: Buffer) => {
       console.log(`[LED Python] stdout: ${data}`);
+    });
+
+    pythonProcess.stderr?.on("data", (data: Buffer) => {
+      // Flask prints "Running on ..." to this stream once it is ready.
       if (data.toString().includes("Running on")) {
         isHardwareConnected = true;
       }
-    });
-
-    pythonProcess.stderr.on("data", (data: any) => {
       console.error(`[LED Python] stderr: ${data}`);
     });
 
-    pythonProcess.on("close", (code: number) => {
-      console.log(`[LED Python] process exited with code ${code}`);
+    // Without this, a missing Python command would crash the whole server.
+    pythonProcess.on("error", (err) => {
+      hasStopped = true;
       isHardwareConnected = false;
+      console.warn(`[Lights] Could not start "${pythonCommand}": ${err.message}`);
+    });
+
+    pythonProcess.on("close", (code: number | null) => {
+      hasStopped = true;
+      isHardwareConnected = false;
+      console.log(
+        `[Lights] Light strip service stopped (code ${code}). ` +
+          "This is expected on a computer that is not a Raspberry Pi.",
+      );
     });
 
     // Brief delay to allow Python server to start
     setTimeout(() => {
-      isHardwareConnected = true;
+      if (!hasStopped) isHardwareConnected = true;
     }, 2000);
-
   } catch (err) {
     console.error("Failed to start Python LED service:", err);
     isHardwareConnected = false;
@@ -227,6 +252,7 @@ export async function registerRoutes(
   });
 
   registerObjectStorageRoutes(app);
+  registerSpotifyRoutes(app);
 
   return httpServer;
 }

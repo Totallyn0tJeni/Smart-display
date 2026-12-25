@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ClockWidget } from "@/components/ClockWidget";
+import { SpotifyWidget } from "@/components/SpotifyWidget";
 import { GlassCard } from "@/components/GlassCard";
 import { 
   Music, 
@@ -371,16 +372,8 @@ export default function Home() {
                 </div>
                 
                 <div className="flex flex-col gap-4 self-stretch">
-                  {/* Spotify Widget - Not Playing State */}
-                  <GlassCard className="p-3 pr-6 flex items-center gap-4 bg-black/40 border-white/10 rounded-2xl shadow-xl hover-elevate cursor-pointer transition-all duration-300" onClick={() => setActiveApp('spotify')}>
-                    <div className="w-12 h-12 rounded-lg overflow-hidden border border-white/10 bg-white/5 flex items-center justify-center">
-                      <Music className="w-6 h-6 text-white/20" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-white/40 text-sm font-bold truncate max-w-[150px]">Not Playing</span>
-                      <span className="text-white/20 text-xs truncate max-w-[150px]">Spotify</span>
-                    </div>
-                  </GlassCard>
+                  {/* Spotify Widget: shows the song playing now */}
+                  <SpotifyWidget onOpen={() => setActiveApp('spotify')} />
 
                   {/* Quick Notes Widget */}
                   <GlassCard className="p-4 bg-white/5 border-white/10 rounded-2xl w-full min-w-[280px] flex-1">

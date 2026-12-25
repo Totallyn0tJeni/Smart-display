@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type InsertPhoto } from "@shared/routes";
+import { api } from "@shared/routes";
+import type { InsertPhoto } from "@shared/schema";
 
 export function usePhotos() {
   return useQuery({
