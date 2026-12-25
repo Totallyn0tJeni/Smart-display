@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type UpdateLedStateRequest } from "@shared/routes";
+import { api } from "@shared/routes";
+import type { UpdateLedStateRequest } from "@shared/schema";
 
 export function useLedState() {
   return useQuery({
