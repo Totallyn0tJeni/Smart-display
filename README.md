@@ -30,18 +30,23 @@ I built it with React and TypeScript for the screen, a Node.js server for the da
 
 ## Parts list
 
-<!-- Fill in the exact models you used. -->
+From my Grade 12 Computer Engineering project report. The whole build came to about $200 Canadian.
 
 | Part | What I used |
 | --- | --- |
 | Computer | Raspberry Pi 5 |
 | Screen | Touchscreen _(model to add)_, powered from the Pi's 5-volt and ground pins |
-| Video cable | Cable from the Pi's video port to the screen _(type to add)_ |
-| Light | One red, green and blue light-emitting diode with a shared positive leg |
-| Resistors | One for each colour leg _(values to add)_ |
+| Video cable | Standard-to-mini video cable from the Pi to the screen |
+| Stylus | Digital pen for drawing and tapping on the touchscreen |
+| Storage | 32 or 64 gigabyte memory card with Raspberry Pi OS |
+| Speaker | WAVE-14595 speaker |
+| Audio boards | Two MAX98357A digital audio amplifier boards from Adafruit, which the speaker needs to play sound from the Pi |
+| Lights | Red, green and blue light-emitting diodes with a shared positive leg |
+| Resistors | Three, one for each colour _(values to add)_ |
 | Wires | Jumper wires and a breadboard |
-| Power | Raspberry Pi 5 power supply |
-| Storage | Memory card with Raspberry Pi OS |
+| Keyboard | Bluetooth keyboard, used while programming |
+| Case | Custom case printed on a three-dimensional printer, painted by hand |
+| Power | Raspberry Pi power supply cable |
 
 ### Wiring the light
 
@@ -73,6 +78,34 @@ Python light program (Flask) ── drives Raspberry Pi pins 17, 27 and 22
 - **Shared types (`shared/`):** the data shapes and routes that the screen and the server both use, so they always agree.
 - **Saving data:** with no database set, everything goes into `data/smart-display.json`. Set `DATABASE_URL` and it uses PostgreSQL through Drizzle instead.
 - **Light program (`server/scripts/led_service.py`):** the server starts it automatically and sends it a colour twice a second. On a laptop there are no pins, so it stops and the display runs in simulation mode.
+
+## Design sketches
+
+Early layouts for the home, photo and music screens, with ideas for the stand:
+
+![Hand-drawn screen layouts and stand ideas](docs/sketches/layout-and-stand-ideas.jpg)
+
+The stand's final measurements:
+
+![Hand-drawn stand with its measurements in centimetres](docs/sketches/stand-dimensions.jpg)
+
+## How I built it
+
+I built the display from October 2025 to January 2026 for my Grade 12 Computer Engineering project, in about 130 hours over 11 weeks.
+
+1. **Research and planning:** I studied smart displays like the Google Nest Hub and Amazon Echo, then sketched the screen layouts and the case.
+2. **Circuit:** I wired the Pi to the touchscreen, the lights and the speaker on a breadboard and tested each part on its own first.
+3. **Code:** I wrote the screen in React and TypeScript, the server in Node.js, and the light control in Python.
+4. **Case:** I designed the case and printed it on a three-dimensional printer, reprinted it when the sizing was off, then painted it.
+5. **Final assembly:** I mounted everything inside the case, routed the wires so nothing came loose, and tested every feature together.
+
+### What was hard, and what I learned
+
+- **Loose video cable:** the cable to the screen kept slipping out, so I learned to secure every connection before testing.
+- **Sound needed extra boards:** the speaker couldn't play sound from the Pi alone, so I added two amplifier boards I hadn't planned for. That pushed the cost well past my first budget, and taught me to research every part before ordering.
+- **Joining Python and Node.js:** the light code was in Python and the rest was in Node.js and React, so I turned the light code into a small service that the server talks to.
+- **Music services:** some music services only let developers in with a paid account, so at first I linked out to them. The display now shows what's playing on Spotify.
+- **The case:** failed prints and sizing mistakes meant several reprints and revisions as I added parts.
 
 ## Run it on your computer
 
